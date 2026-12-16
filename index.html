@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f4d36">
+<title>Libreta Cuadra</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8f5,#0e1311);--card:light-dark(#fff,#161d1a);--soft:light-dark(#eef2ed,#1c2521);--ink:light-dark(#141a17,#eef2ee);--mute:light-dark(#5d6862,#9eaba4);--line:light-dark(#e2e7e1,#2a3530);--band:#0f4d36;--acc:#ff5b35;--ok:#2f9e44}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+header{background:var(--band);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px}
+header h1{margin:0;font-size:22px;letter-spacing:-.01em}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+#net{display:inline-block;margin-top:8px;font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.15)}
+main{max-width:560px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label.t{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+textarea{width:100%;min-height:96px;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);resize:vertical}
+textarea:focus{outline:2px solid var(--band);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 12px;font:inherit;font-size:14px;min-height:36px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.sub{font-size:12px;color:var(--mute);margin:10px 0 0}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;cursor:pointer;min-height:48px}
+.pri{background:var(--band);color:#fff}
+.acc{background:var(--acc);color:#fff}
+.ghost{background:var(--soft);color:var(--ink)}
+.btn:disabled{opacity:.45}
+h2{font-size:15px;margin:18px 4px 8px;color:var(--mute);font-weight:600}
+ul{list-style:none;margin:0;padding:0}
+li.n{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+li.n .g{flex:1;min-width:0}
+li.n .m{font-size:12px;color:var(--mute)}
+li.n .tx{white-space:pre-wrap;word-wrap:break-word}
+li.sent{opacity:.6}
+.x{border:0;background:var(--soft);color:var(--ink);width:36px;height:36px;border-radius:99px;font-size:20px;line-height:1;cursor:pointer;flex:none}
+.empty{color:var(--mute);text-align:center;padding:18px 8px;font-size:14px}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+footer .in{max-width:560px;margin:0 auto}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#ov.open{display:flex}
+#dlg{background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:88vh;overflow:auto}
+#dlg h3{margin:0 0 8px;font-size:19px}
+#dlg ol{padding-left:20px;margin:8px 0 14px}
+#dlg li{margin-bottom:6px}
+.row{display:flex;gap:8px;margin-top:8px}.row .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+#toast.on{opacity:1}
+#inst{display:none;margin-top:10px}
+details{margin-top:4px}summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Libreta</h1>
+  <p>Anota lo que comes, aunque no tengas internet. Luego lo pasas a Cuadra.</p>
+  <span id="net"></span>
+  <button class="btn ghost" id="inst" type="button">Instalar en el teléfono</button>
+</header>
+<main>
+  <section class="card">
+    <label class="t" for="tx">¿Qué comiste?</label>
+    <textarea id="tx" placeholder="Ej. 2 tacos de pollo con tortilla de maíz y un vaso de agua de jamaica sin azúcar. Si pesaste algo, pon los gramos."></textarea>
+    <div class="chips" id="meals" role="group" aria-label="Tiempo de comida"></div>
+    <div class="chips" id="days" role="group" aria-label="Día"></div>
+    <p class="sub">Tip: usa el micrófono del teclado para dictar.</p>
+    <div style="margin-top:12px"><button class="btn pri" id="save" type="button">Guardar anotación</button></div>
+  </section>
+  <h2 id="ph">Pendientes de pasar a Cuadra</h2>
+  <ul id="pend"></ul>
+  <details id="sentBox"><summary id="sentSum"></summary><ul id="sent"></ul></details>
+</main>
+<footer><div class="in"><button class="btn acc" id="send" type="button">Pasar a Cuadra</button></div></footer>
+<div id="ov" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div id="dlg"></div></div>
+<div id="toast" role="status"></div>
+<script>
+const CUADRA='https://claude.ai/artifact/WbvEenf9bnS8xJbtfPnaEk';
+const MEALS=['Desayuno','Colación mañana','Comida','Colación tarde','Cena'];
+const KEY='libreta:notes';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let notes=load(),meal=-1,dayOff=0;
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch{return []}}
+function store(){localStorage.setItem(KEY,JSON.stringify(notes))}
+function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function guess(h){return h<11?0:h<13?1:h<17?2:h<19?3:4}
+function dayLabel(k){const t=new Date();const y=new Date();y.setDate(t.getDate()-1);if(k===dkey(t))return 'Hoy';if(k===dkey(y))return 'Ayer';const [a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short'})}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+function net(){$('#net').textContent=navigator.onLine?'Con internet':'Sin internet · todo se guarda en el teléfono'}
+function chips(){
+  const auto=guess(new Date().getHours());
+  $('#meals').innerHTML=MEALS.map((m,i)=>`<button type="button" class="chip" data-m="${i}" aria-pressed="${(meal<0?auto:meal)===i}">${m}</button>`).join('');
+  $('#days').innerHTML=[['Hoy',0],['Ayer',1],['Antier',2]].map(([n,o])=>`<button type="button" class="chip" data-d="${o}" aria-pressed="${dayOff===o}">${n}</button>`).join('');
+}
+function item(n){return `<li class="n ${n.sent?'sent':''}"><div class="g"><div class="m">${esc(dayLabel(n.date))} · ${esc(MEALS[n.meal]||'')} · ${esc(n.time)}${n.sent?' · ya pasada':''}</div><div class="tx">${esc(n.text)}</div></div><button class="x" type="button" data-del="${n.id}" aria-label="Borrar anotación">×</button></li>`}
+function render(){
+  const p=notes.filter(n=>!n.sent),s=notes.filter(n=>n.sent);
+  $('#pend').innerHTML=p.length?p.map(item).join(''):'<li class="empty">No tienes anotaciones pendientes.</li>';
+  $('#ph').textContent=p.length?`Pendientes de pasar a Cuadra (${p.length})`:'Pendientes de pasar a Cuadra';
+  $('#sentBox').style.display=s.length?'':'none';$('#sentSum').textContent=`Ya pasadas (${s.length})`;$('#sent').innerHTML=s.map(item).join('');
+  $('#send').disabled=!p.length;$('#send').textContent=p.length?`Pasar a Cuadra (${p.length})`:'Pasar a Cuadra';
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-m]');if(m){meal=+m.dataset.m;chips();return}
+  const d=e.target.closest('[data-d]');if(d){dayOff=+d.dataset.d;chips();return}
+  const x=e.target.closest('[data-del]');if(x){notes=notes.filter(n=>n.id!==x.dataset.del);store();render();toast('Anotación borrada');return}
+});
+$('#save').onclick=()=>{
+  const t=$('#tx').value.trim();if(!t){$('#tx').focus();return}
+  const now=new Date(),d=new Date();d.setDate(d.getDate()-dayOff);
+  notes.push({id:'L'+now.getTime().toString(36)+Math.random().toString(36).slice(2,6),date:dkey(d),time:now.toTimeString().slice(0,5),meal:meal<0?guess(now.getHours()):meal,text:t.slice(0,1500),sent:0});
+  store();$('#tx').value='';meal=-1;dayOff=0;chips();render();toast('Guardado en el teléfono');
+};
+function payload(){return 'CUADRA-LIBRETA\n'+JSON.stringify({v:1,notes:notes.filter(n=>!n.sent).map(({id,date,time,meal,text})=>({id,date,time,meal,text}))})}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}}
+function dlg(h){$('#dlg').innerHTML=h;$('#ov').classList.add('open')}
+function closeDlg(){$('#ov').classList.remove('open')}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
+$('#send').onclick=async()=>{
+  const n=notes.filter(x=>!x.sent).length;if(!n)return;
+  const ok=await copy(payload());
+  dlg(`<h3 id="dlgT">${ok?'Copiado':'Casi listo'}</h3>
+  ${ok?`<p>Copié tus ${n} anotaci${n===1?'ón':'ones'}. Ahora:</p>`:'<p>No pude copiar solo. Mantén presionado el texto de abajo, selecciona todo y copia.</p><textarea readonly style="min-height:80px">'+esc(payload())+'</textarea>'}
+  <ol><li>Abre Cuadra (necesitas internet).</li><li>Toca <b>+ Registrar</b> y luego <b>Traer de la libreta</b>.</li><li>Toca <b>Pegar</b> y revisa lo que calculó.</li></ol>
+  <a class="btn pri" href="${CUADRA}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;box-sizing:border-box">Abrir Cuadra</a>
+  <div class="row"><button class="btn ghost" type="button" id="later">Después</button><button class="btn ghost" type="button" id="done">Ya las registré</button></div>
+  <p class="sub">Toca "Ya las registré" cuando las veas en Cuadra, así no se repiten.</p>`);
+  $('#later').onclick=closeDlg;
+  $('#done').onclick=()=>{notes.forEach(x=>{if(!x.sent)x.sent=Date.now()});const lim=Date.now()-14*864e5;notes=notes.filter(x=>!x.sent||x.sent>lim);store();render();closeDlg();toast('Marcadas como pasadas')};
+};
+addEventListener('online',net);addEventListener('offline',net);
+let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('#inst').style.display='block'});
+$('#inst').onclick=async()=>{if(!bip)return;bip.prompt();await bip.userChoice;bip=null;$('#inst').style.display='none'};
+addEventListener('appinstalled',()=>{$('#inst').style.display='none';toast('Instalada')});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+net();chips();render();
+</script>
+</body>
+</html>
